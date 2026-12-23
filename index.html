@@ -665,6 +665,42 @@ const ICONS=[
 const COLORS=[["#2563eb","#1e3a8a"],["#0f9f8f","#065f55"],["#ea580c","#9a3412"],["#7c3aed","#4c1d95"],["#db2777","#831843"],["#0891b2","#164e63"],["#16a34a","#14532d"],["#d97706","#78350f"]];
 const TOPICS5=[,,"ضرب الأعداد الصحيحة","قسمة الأعداد الصحيحة","العمليات على الكسور العشرية","التعبيرات العددية والأنماط"];
 const HERO='<svg viewBox="0 0 360 130" direction="ltr" aria-hidden="true" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path stroke="#ffffff55" d="M20 112h130M35 122V15M145 107l6 5-6 5M30 20l5-6 5 6"/><path class="draw" stroke="#ffc21c" d="M45 25Q85 185 130 25"/><path class="fl" stroke="#5eead4" d="M175 108V45l70 63zM175 96h12v12"/><g class="fl f2" stroke="#f9a8d4"><circle cx="290" cy="50" r="30"/><path d="M290 50l26-15M290 50V20"/></g><path class="fl f2" stroke="#93c5fd" d="M270 118a40 40 0 0180 0zM310 118V88"/><g class="fl" fill="#fff" font-family="serif" font-size="26"><text x="155" y="30">π</text><text x="215" y="45">√x</text><text x="55" y="22" font-size="18">y = x²</text><text x="335" y="30">÷</text><text x="245" y="25">+</text></g></svg>';
+async function certificate(name,grade,unitName,score,total){
+ try{await Promise.all([document.fonts.load("700 40px Cairo"),document.fonts.load("900 80px Cairo")])}catch(e){}
+ const W=1684,H=1191,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ x.fillStyle="#fffdf6";x.fillRect(0,0,W,H);
+ x.strokeStyle="#1e3a8a";x.lineWidth=22;x.strokeRect(35,35,W-70,H-70);
+ x.strokeStyle="#d4a017";x.lineWidth=6;x.strokeRect(70,70,W-140,H-140);
+ x.textAlign="center";x.direction="rtl";
+ const line=(t,y,size,color,weight)=>{const f=s=>(weight||700)+" "+s+"px Cairo, Tahoma, Arial";x.font=f(size);
+  while(x.measureText(t).width>W-240&&size>20)x.font=f(--size);x.fillStyle=color;x.fillText(t,W/2,y)};
+ line("🏆",210,100,"#d4a017");
+ line("شهادة تقدير",345,96,"#1e3a8a",900);
+ line("يتشرف مستر مينا عطالله بمنح هذه الشهادة إلى",450,40,"#334155");
+ line(name,575,86,"#b8860b",900);
+ line("بالصف "+grade,665,40,"#334155");
+ line("لتفوقه في مادة الرياضيات — "+unitName,750,40,"#334155");
+ line("بدرجة "+score+" من "+total+" ("+Math.floor(score/total*100)+"%)",835,48,"#15803d",900);
+ line("مع أطيب التمنيات بدوام التفوق والنجاح",925,36,"#334155");
+ x.font="700 32px Cairo, Tahoma, Arial";x.fillStyle="#1e3a8a";
+ x.fillText("التاريخ: "+new Date().toLocaleDateString("ar-EG"),1350,1060);
+ x.fillText("مستر / مينا عطالله",340,1060);
+ const img=Uint8Array.from(atob(c.toDataURL("image/jpeg",.92).split(",")[1]),ch=>ch.charCodeAt(0));
+ const enc=new TextEncoder(),out=[],off=[];let len=0;
+ const put=d=>{const b=typeof d==="string"?enc.encode(d):d;out.push(b);len+=b.length};
+ const obj=(n,body,stream)=>{off[n]=len;put(n+" 0 obj\n"+body);if(stream){put("\nstream\n");put(stream);put("\nendstream")}put("\nendobj\n")};
+ const draw="q 842 0 0 595 0 0 cm /I Do Q";
+ put("%PDF-1.4\n");
+ obj(1,"<</Type/Catalog/Pages 2 0 R>>");
+ obj(2,"<</Type/Pages/Kids[3 0 R]/Count 1>>");
+ obj(3,"<</Type/Page/Parent 2 0 R/MediaBox[0 0 842 595]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>");
+ obj(4,"<</Type/XObject/Subtype/Image/Width "+W+"/Height "+H+"/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length "+img.length+">>",img);
+ obj(5,"<</Length "+draw.length+">>",draw);
+ const xref=len;
+ put("xref\n0 6\n0000000000 65535 f \n"+off.slice(1).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join(""));
+ put("trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n"+xref+"\n%%EOF");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(out,{type:"application/pdf"}));
+ a.download="شهادة تقدير - "+name+".pdf";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 function list(){app.innerHTML="";const all=G(),d=Object.keys(fin_).length;
  const hero=el("div","hero",HERO),h=el("h2");h.textContent="أهلاً يا "+S.n+" 👋";
  hero.append(h,el("p","",d===all.length?"برافو! خلّصت كل الوحدات 🏆":d?"كمّل، باقي "+(all.length-d)+" وحدات على الكأس 🏆":"اختار وحدة وابدأ رحلتك للدرجة النهائية 🚀"));
@@ -694,6 +730,7 @@ function unit(i){const mem=saved(i)||{p:{},w:{}};let quiet=true;
  function finish(){fin.hidden=true;end.hidden=false;end.innerHTML="";
   best[i]=Math.max(s,best[i]||0);if(done===u.n)fin_[i]=1;try{localStorage.setItem(key(),JSON.stringify(best));localStorage.setItem(key()+":d",JSON.stringify(fin_))}catch(e){}progress();
   end.append(el("div","score",s+" / "+u.n));
+  if(s/u.n>=.9){const score=s;end.append(el("div","","🎉 مبروك! حصلت على شهادة تقدير من مستر مينا"),btn("🏅 حمّل الشهادة PDF",()=>certificate(S.n,gn()+" "+stage(),u.t,score,u.n)))}
   const head="الاسم: "+S.n+"\nالصف: "+gn()+" "+stage()+"\n"+u.t+"\nدرجة الاختياري: "+s+"/"+u.n;
   const send=(label,text)=>{const a=el("a","btn wa");a.textContent=label;a.target="_blank";a.rel="noopener";a.href="https://wa.me/201224738805?text="+encodeURIComponent(text);a.style.cssText="display:block;margin-top:8px";end.append(a)};
   send("ابعت درجتك لمستر مينا",head);
